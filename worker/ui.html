@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN" data-surface="__SURFACE__"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#125542"><title>Paper Report</title>__TAB_ICON__
+<style>
+:root{color-scheme:light dark;--paper:#f8f7f3;--panel:#fffefa;--ink:#202723;--muted:#56625c;--rule:#cdd3ca;--accent:#155b40;--tint:#e6efe6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.6}
+main{width:min(1190px,100%);margin:auto;padding:32px clamp(16px,4.5vw,54px) 56px}
+header{border-top:4px solid var(--accent);padding:18px 0 24px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(30px,5.5vw,54px);line-height:1.16;letter-spacing:-.045em;margin:0}
+a{color:var(--accent);text-underline-offset:4px}header a{font-size:14px}
+.layout{display:grid;grid-template-columns:176px minmax(0,1fr);gap:clamp(20px,4vw,54px);align-items:start}
+.rail{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;border-top:1px solid var(--rule);padding:14px 8px 6px 1px;min-width:0}
+.rail h2{margin:0 0 12px;font-size:16px;font-weight:650}
+button,input{color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:4px;font:inherit;font-size:14px}
+button{cursor:pointer;min-height:34px;padding:4px 10px}button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#recent{width:100%;text-align:left}
+#recent[aria-pressed="true"]{background:var(--tint);color:var(--accent);border-color:var(--accent)}
+#timeline{margin:16px 0 0}
+.nav-year{color:var(--muted);font-size:12px;margin:12px 0 2px;font-variant-numeric:tabular-nums}
+.nav-dates{margin:0 0 0 5px;padding:0 0 0 12px;border-left:1px solid var(--rule);list-style:none}
+.nav-date{position:relative;width:100%;border:0;background:transparent;text-align:left;white-space:nowrap;font-weight:550;padding:6px 8px;color:var(--muted)}
+.nav-date::before{content:"";position:absolute;left:-16px;top:50%;transform:translateY(-50%);width:7px;height:7px;border-radius:50%;box-sizing:border-box;border:1px solid var(--muted);background:var(--paper)}
+.nav-date:hover,.nav-date[aria-current="date"]{color:var(--accent);background:var(--tint)}
+.nav-date[aria-current="date"]::before{background:var(--accent);border-color:var(--accent)}
+#more{margin:8px 0;border:0;background:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#filters{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--rule);margin-top:20px;padding:12px 1px 0}
+#filters label{width:100%;font-size:12px;color:var(--muted)}#date{min-width:0;max-width:100%;flex:1 0 100%;padding:5px;height:34px}#load{font-size:13px}
+.reading{min-width:0}.search{width:100%;padding:8px 12px;font-size:14px;height:40px}
+#msg{font-size:14px;color:var(--muted);margin:6px 0}#msg:empty{display:none}
+.issue{margin-top:22px}.issue-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.issue-head h2{font-size:20px;font-weight:650;letter-spacing:-.035em;margin:0}.count,.meta{font-size:13px;color:var(--muted)}
+.pub-group{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:16px;border-bottom:1px solid var(--rule)}
+.pub-date{margin:0;padding:20px 0;color:var(--accent);line-height:1.5;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+.pub-date small{display:block;color:var(--muted);font-size:12px;font-weight:450}
+.record{padding:18px 0 20px;min-width:0}.record+.record{border-top:1px solid var(--rule)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.venue{background:var(--tint);color:var(--accent);padding:1px 6px;border-radius:3px;font-weight:600}
+.record h4{font:600 clamp(18px,2.1vw,24px)/1.32 Georgia,"Songti SC",serif;letter-spacing:-.016em;margin:6px 0;overflow-wrap:anywhere}
+.record h4 a{color:var(--ink);text-decoration:none}.record h4 a:hover{text-decoration:underline;text-decoration-color:var(--accent)}
+.summary{margin:0;line-height:1.72;font-size:15px;overflow-wrap:anywhere}.empty{padding:12px 0;font-size:15px;color:var(--muted)}
+.abstract{margin:10px 0 12px;border-left:2px solid var(--rule);padding-left:12px}
+.abstract summary{width:fit-content;cursor:pointer;color:var(--accent);font-size:13px;font-weight:600}
+.abstract p{font-size:15px;line-height:1.65;margin:6px 0;max-width:82ch;overflow-wrap:anywhere;white-space:pre-line}
+.abstract a{font-size:12px;color:var(--accent)}.research-note{margin-top:6px}.research-note strong{font-weight:600;color:var(--accent)}
+@media(prefers-color-scheme:dark){:root{--paper:#17211d;--panel:#202d26;--ink:#f3f6ef;--muted:#b8c4bb;--rule:#506055;--accent:#94dab0;--tint:#253e30}}
+@media(max-width:720px){
+  main{padding:18px 14px 40px}header{padding:14px 0 18px}
+  .layout{grid-template-columns:clamp(90px,23vw,132px) minmax(0,1fr);gap:14px}.rail{top:6px;padding-right:2px;max-height:calc(100vh - 12px)}
+  .rail h2{font-size:14px}.nav-date{font-size:13px;padding-left:4px}#date{font-size:12px;padding:2px}
+  .pub-group{display:block}.pub-date{padding:14px 0 0;font-size:14px}.pub-date small{display:inline;font-size:12px;margin-right:8px}
+  .issue-head h2{font-size:17px}.record{padding:9px 0 14px}.summary{font-size:14px}
+}
+[hidden]{display:none!important}
+body:has(dialog[open]){overflow:hidden}
+main{padding-top:24px}
+header{align-items:center}
+.head-actions,.viewbar,.segmented,.dialog-head,.dialog-foot,.options,.presets,.form-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.head-actions{gap:12px}
+button,input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink);border:1px solid var(--rule);background:var(--panel);border-radius:5px}
+button:disabled{opacity:.58;cursor:wait}
+.primary,.segmented button[aria-pressed=true]{color:var(--panel);background:var(--accent);border-color:var(--accent)}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;line-height:1.45;min-height:38px;padding:6px 14px;text-decoration:none;border-radius:5px}
+.primary:hover{filter:brightness(1.08)}
+.plain{border:none;background:transparent;color:var(--accent);padding:4px 2px}
+.plain:hover{text-decoration:underline;text-underline-offset:4px}
+.viewbar{margin-top:12px;justify-content:space-between;gap:8px}
+.segmented{gap:0;flex-wrap:nowrap}
+.segmented button{font-size:14px;padding:4px 12px;border-radius:0}
+.segmented button:first-child{border-top-left-radius:5px;border-bottom-left-radius:5px}
+.segmented button:last-child{border-top-right-radius:5px;border-bottom-right-radius:5px}
+#active-summary{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
+#login,.welcome{padding:clamp(24px,5vw,64px) 0;max-width:700px}
+#login{margin:5vh auto;border-top:1px solid var(--rule)}
+#login h2,.welcome h2{font-size:clamp(22px,3vw,31px);margin:8px 0 10px;letter-spacing:-.02em;line-height:1.35}
+#login p,.welcome p{max-width:38em;color:var(--muted);line-height:1.8;margin:6px 0 22px}
+.kicker{color:var(--accent);font:600 14px/1.5 Georgia,serif;letter-spacing:.065em}
+.welcome{margin-top:22px;border-top:2px solid var(--ink)}
+dialog{color:var(--ink);background:var(--panel);border:1px solid var(--rule);padding:0;border-radius:12px;max-width:calc(100vw - 28px);width:670px;max-height:92vh;max-height:92dvh;box-shadow:0 14px 58px #182d2226}
+dialog::backdrop{background:#111c186b;backdrop-filter:blur(2px)}
+.dialog-head,.dialog-foot{padding:16px 24px;justify-content:space-between;background:var(--panel);position:sticky;z-index:2}
+.dialog-head{top:0;border-bottom:1px solid var(--rule)}
+.dialog-head h2{font-size:21px;font-weight:650;margin:0;letter-spacing:-.025em}
+.close{font-size:23px;line-height:1;color:var(--muted);width:34px;padding:0;border:none;background:transparent}
+.close:hover{background:var(--tint)}
+.dialog-foot{bottom:0;border-top:1px solid var(--rule)}
+.dialog-body{padding:18px 24px 22px}
+.dialog-body p,.hint,.feedback{font-size:14px;line-height:1.65;color:var(--muted);margin:0}
+.presets{gap:7px;margin:10px 0 18px}
+.presets button{min-height:31px;background:var(--tint);border:1px solid transparent;color:var(--accent);border-radius:5px;padding:3px 9px}
+.presets button:hover{border-color:var(--accent)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.form-grid label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:14px;font-weight:600}
+.form-grid label small{font-size:13px;color:var(--muted);font-weight:400}
+.full{grid-column:1/-1}
+input:not([type=checkbox]),textarea,select{min-width:0;line-height:1.5}
+dialog input:not([type=checkbox]),textarea,select{padding:8px 10px;width:100%;font-size:15px;font-weight:400;background:var(--paper)}
+textarea{resize:vertical;display:block}
+.form-grid .check{flex-direction:row;align-items:center;gap:8px;font-weight:400}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;margin:0}
+.advanced{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
+.advanced summary{cursor:pointer;font-size:15px;color:var(--accent);font-weight:600}
+.advanced .form-grid{margin-top:14px}
+.feedback{flex:1 0 130px;overflow-wrap:anywhere}
+.feedback.error{color:#ad3f2d}
+#task-text{margin:14px 0;font-size:14px;line-height:1.75;height:clamp(120px,37vh,375px)}
+#task-summary{color:var(--accent);font-weight:600;overflow-wrap:anywhere;margin:0 0 10px}
+#match-preview{font-size:14px;color:var(--accent);margin-top:14px}
+#match-preview:empty{display:none}
+.count{white-space:nowrap}
+.summary,.abstract p{font-size:16px}
+.notice{color:var(--muted);font-size:14px;line-height:1.65}
+#task-btn{font-size:14px}
+@media(prefers-color-scheme:dark){.feedback.error{color:#f5a697}}
+@media(max-width:630px){
+  header{gap:10px}.head-actions{gap:10px}.dialog-head,.dialog-foot,.dialog-body{padding:14px 16px}
+  .form-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .dialog-foot{gap:8px}.feedback:empty{display:none}.form-actions{margin-left:auto}
+  .viewbar{display:flex;align-items:flex-start;flex-direction:column}
+  .segmented button{padding:4px 9px}
+  .summary,.abstract p{font-size:15px}
+}
+@media(max-width:480px){
+  .layout{display:block}.rail{position:static;max-height:none;padding:8px 0 12px;overflow:visible}
+  .rail nav,#timeline,.nav-dates{display:flex;align-items:center;gap:5px}
+  .rail nav{overflow:auto;padding-bottom:6px;scrollbar-width:thin}
+  .rail nav h2,.nav-year,.nav-date::before{display:none}
+  #timeline,.nav-dates{margin:0;padding:0;border:0}
+  .nav-date,.rail button{min-height:34px;white-space:nowrap;font-size:14px;padding:4px 8px}
+  #recent{width:auto;flex-shrink:0}
+  #filters{margin:0;padding:0;border:0;align-items:center;gap:6px}
+  #filters label{width:auto;font-size:14px}#date{flex:1;font-size:14px}
+  .issue{margin-top:15px}.issue-head h2{font-size:18px}.count{font-size:13px}
+  .viewbar{gap:4px}#active-summary{font-size:13px}
+  .reading .search{font-size:16px}.welcome{padding:20px 0;margin-top:14px}
+}
+</style></head>
+<body><main>
+<header><h1>Paper Report</h1>
+  <div class="head-actions" id="head-actions">
+    <a id="archive" target="_blank" rel="noopener noreferrer" hidden>完整归档</a>
+    <button class="plain" id="task-btn" type="button">日报任务</button>
+    <button class="primary" id="preferences" type="button" aria-haspopup="dialog">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.2"/><circle cx="12" cy="15" r="2.2"/>
+      </svg>研究设置
+    </button>
+  </div>
+</header>
+<section id="login" hidden>
+  <div class="kicker">RESEARCH DIGEST</div>
+  <h2>按你的研究方向，追踪新论文</h2>
+  <p>设置关键词和优先会刊，让 ChatGPT 按你的问题筛选与研读论文。每期按日期归档，随时检索标题、方法和英文摘要。</p>
+  <a class="primary" href="/signin-with-chatgpt?return_to=%2F" target="_top">使用 ChatGPT 登录</a>
+</section>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form id="profile-form">
+    <div class="dialog-head"><h2 id="settings-title">研究设置</h2><button type="button" class="close" aria-label="关闭研究设置" data-close>×</button></div>
+    <div class="dialog-body">
+      <p>可以直接填写任意学科，或点击示例添加方向、关键词与来源。多项用逗号或换行分隔。</p>
+      <div class="presets" id="presets"></div>
+      <div class="form-grid">
+        <label class="full">研究方向<input name="topics" required maxlength="500" placeholder="如 机器人学习、具身智能"></label>
+        <label class="full">关键词与同义词<textarea name="include" rows="2" maxlength="1600" placeholder="如 imitation learning, dexterous manipulation, 灵巧操作"></textarea></label>
+        <label>排除词<textarea name="exclude" rows="2" maxlength="1000" placeholder="如 survey, benchmark only"></textarea></label>
+        <label>优先会议、期刊或数据库<textarea name="venues" rows="2" maxlength="1600" placeholder="如 CoRL, RSS, ICRA, arXiv"></textarea></label>
+        <label class="full">我想解决的问题 <textarea name="focus" rows="2" maxlength="1200" placeholder="如 怎样用更少的真机数据提高抓取成功率？"></textarea>
+          <small>只有论文能提供可验证的思路时才写研究启示，可以留空。</small>
+        </label>
+      </div>
+      <div id="match-preview" aria-live="polite"></div>
+      <details class="advanced">
+        <summary>日报语言、篇数与发表要求</summary>
+        <div class="form-grid">
+          <label>日报语言<input name="language" list="languages" required maxlength="50"></label>
+          <datalist id="languages"><option value="简体中文"></option><option value="English"></option><option value="繁體中文"></option><option value="日本語"></option></datalist>
+          <label>时区<input name="timeZone" required maxlength="80" placeholder="Asia/Shanghai"></label>
+          <label>每期上限（0 表示不限）<input type="number" name="maxPapers" required min="0" max="2000"></label>
+          <label>回扫天数<input type="number" name="lookback" required min="1" max="90"></label>
+          <label class="check full"><input type="checkbox" name="peerReviewedOnly">仅选正式接收或已发表的论文</label>
+        </div>
+      </details>
+    </div>
+    <div class="dialog-foot"><div class="feedback" role="status" id="form-status"></div>
+      <div class="form-actions"><button type="button" data-close>取消</button><button type="submit" class="primary" id="save-profile">保存设置</button></div>
+    </div>
+  </form>
+</dialog>
+<dialog id="task" aria-labelledby="task-title">
+  <div class="dialog-head"><h2 id="task-title">设置日报任务</h2><button type="button" data-close class="close" aria-label="关闭日报任务">×</button></div>
+  <div class="dialog-body">
+    <p id="task-summary"></p>
+    <p>把下方指令复制到能调用 Paper Report 和联网检索的 ChatGPT 计划任务中，选择运行时间。已有任务可以编辑原任务。</p>
+    <textarea id="task-text" aria-label="日报任务指令" readonly></textarea>
+    <p>使用这份指令的任务每次都会读取最新偏好。保存设置不会自动创建、替换或启用计划任务。</p>
+  </div>
+  <div class="dialog-foot"><div class="feedback" role="status" id="copy-status"></div>
+    <div class="form-actions"><button type="button" id="back-profile">编辑设置</button><button type="button" id="copy" class="primary">复制任务指令</button></div>
+  </div>
+</dialog>
+<div class="layout">
+  <aside class="rail">
+    <nav aria-labelledby="timeline-label">
+      <h2 id="timeline-label">日报时间线</h2>
+      <button id="recent" type="button" aria-controls="list">最近七期</button>
+      <div id="timeline"></div>
+      <button id="more" type="button" hidden>更早日期</button>
+    </nav>
+    <form id="filters">
+      <label for="date">按日期查找</label><input type="date" id="date" aria-label="日报日期">
+      <button id="load" type="submit">查看</button>
+    </form>
+  </aside>
+  <div class="reading">
+    <input class="search" id="query" type="search" aria-label="搜索全部收录论文" placeholder="搜索全部论文的标题、会议、摘要或方法">
+    <div class="viewbar"><div class="segmented" role="group" aria-label="阅读范围">
+      <button type="button" id="all" aria-pressed="true">全部论文</button><button type="button" id="mine" aria-pressed="false">我的方向</button>
+    </div><span id="active-summary"></span></div>
+    <p role="status" id="msg"></p><div id="list"></div>
+  </div>
+</div></main>
+<script type="application/json" id="initial">__INITIAL_DATA__</script>
+<script>
+/* PROFILE_CODE */
+const initial=JSON.parse(document.querySelector("#initial").textContent);
+const list=document.querySelector("#list"), msg=document.querySelector("#msg"), day=document.querySelector("#date"), query=document.querySelector("#query");
+let model=initial, recentIssues=initial.issues, sequence=0, activeDate="", loading=false;
+const embedded=document.documentElement.dataset.surface==="widget" && window.parent!==window, waiting=new Map();
+const dateFormatter=new Intl.DateTimeFormat("zh-CN",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
+const monthDay=new Intl.DateTimeFormat("zh-CN",{month:"short",day:"numeric",timeZone:"UTC"});
+const timeline=document.querySelector("#timeline"),more=document.querySelector("#more"),recent=document.querySelector("#recent");
+let dates=initial.issueDates || initial.issues.map(issue=>issue.date);
+if(embedded && initial.issues.length===1)activeDate=initial.issues[0].date;
+let dateLimit=14;
+let searchIndex=null, indexLoadedAt=0, fetchingIndex=false, indexFailed=false;
+const searchCacheMs=5*60*1000;
+let hostOrigin=null, requestIndex=0, ready, userSelectedDate=false;
+const text=(tag,value,cls)=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;return el;};
+const anchor=(url,label)=>{const el=text("a",label);el.href=url;el.target="_blank";el.rel="noopener noreferrer";return el;};
+const $=id=>document.getElementById(id);
+const settings=$("settings"),task=$("task"),form=$("profile-form");
+const preview=$("match-preview"),activeSummary=$("active-summary");
+let profile=initial.profile || null, filter=compileFilter(profile?.values || defaults);
+let mine=false, startup=embedded, formBusy=false;
+const taskText=/* TASK_TEXT */ null;
+const examples=[
+  ["AI4EDA","AI4EDA","electronic design automation, layout synthesis, optical proximity correction, inverse lithography, OPC, ILT, mask rule checking","DAC, ICCAD, TCAD, DATE, ISPD, MLCAD"],
+  ["数值优化","数值优化","nonconvex optimization, proximal, nonsmooth optimization, constrained optimization","Mathematical Programming, SIOPT, SISC, IPCO"],
+  ["计算机视觉","计算机视觉","computer vision, 3D reconstruction, differentiable rendering, image generation","CVPR, ICCV, ECCV, TPAMI, IJCV"],
+  ["大模型","大语言模型","LLM, large language model, multimodal reasoning, post-training, inference efficiency","ICLR, ICML, NeurIPS, ACL, EMNLP, TACL"],
+  ["机器人","机器人学习","robot learning, dexterous manipulation, imitation learning, sim-to-real","CoRL, RSS, ICRA, IROS"],
+  ["气候科学","气候科学","climate modeling, extreme precipitation, atmospheric circulation, climate change","Journal of Climate, Nature Climate Change, Environmental Research Letters"]
+];
+function setArchive(url) {
+  const link=$("archive");
+  link.hidden=!url;
+  if(url)link.href=url;else link.removeAttribute("href");
+}
+function updateBar() {
+  $("all").setAttribute("aria-pressed",String(!mine));
+  $("mine").setAttribute("aria-pressed",String(mine));
+  activeSummary.textContent=profile?.values.topics || (startup?"":"尚未设置研究方向");
+  activeSummary.title=activeSummary.textContent;
+}
+function status(target,value,error=false){
+  $(target).textContent=value;
+  $(target).classList.toggle("error",error);
+}
+async function profileRequest(patch) {
+  const args=patch?{set:patch,expectedRevision:profile.revision}:{};
+  if(embedded) {
+    await init();
+    const result=await send("tools/call",{name:patch?"update_research_profile":"read_research_profile",arguments:args},25000);
+    if(!result || result.isError) throw Error(result?.content?.[0]?.text||"未能加载研究设置。");
+    return result.structuredContent || JSON.parse(result.content[0].text);
+  }
+  const response=await fetch("/api/profile",patch?{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store"
+  }:{cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||"无法保存，请重新登录后重试。");
+  return data;
+}
+function formValue() {
+  const data={};
+  for(const [name,f] of Object.entries(fields)) {
+    const el=form.elements.namedItem(name);
+    data[name]=f.type==="boolean"?el.checked:f.type==="integer"?el.valueAsNumber:el.value.trim();
+  }
+  return data;
+}
+function previewMatches() {
+  const test=compileFilter(formValue());
+  const current=searchIndex&&query.value.trim()?searchIndex.map(x=>x.paper):model.issues.flatMap(i=>i.papers);
+  preview.textContent=test.active && current.length?
+    "已载入 "+current.length+" 篇，按当前条件匹配 "+current.filter(p=>matchPaper(p,test)).length+" 篇。":"";
+}
+async function openSettings(){
+  if(formBusy||settings.open)return;
+  if(task.open)task.close();
+  settings.showModal();
+  settings.scrollTop=0;
+  status("form-status","正在读取设置…");
+  formBusy=true;
+  $("save-profile").disabled=true;
+  form.querySelector(".dialog-body").inert=true;
+  try{
+    profile=await profileRequest();
+    filter=compileFilter(profile.values);
+    if(!filter.active)mine=false;
+    updateBar();render();
+    for(const [name,value] of Object.entries(profile.values)){
+      const field=form.elements.namedItem(name);
+      if(!field)continue;
+      if(field.type==="checkbox")field.checked=value;
+      else field.value=value;
+    }
+    previewMatches();
+    status("form-status","");
+    $("save-profile").disabled=false;
+    form.querySelector(".dialog-body").inert=false;
+    if(settings.open) form.elements.namedItem("topics").focus({preventScroll:true});
+  }catch(error){status("form-status",error.message||"无法读取，请关闭并重试。",true);}
+  finally{formBusy=false;}
+}
+function openTask(){
+  if(!profile?.values.topics){openSettings();return;}
+  if(settings.open)settings.close();
+  const v=profile.values;
+  $("task-summary").textContent=[v.topics,v.language,v.maxPapers?"至多 "+v.maxPapers+" 篇":"不限篇数","回扫 "+v.lookback+" 天",v.timeZone].join(" · ");
+  $("task-text").value=taskText;
+  status("copy-status","");
+  task.showModal();task.scrollTop=0;
+}
+for(const [name,...values] of examples){
+  const b=text("button","+ "+name);
+  b.type="button";
+  b.addEventListener("click",()=>{
+    ["topics","include","venues"].forEach((key,i)=>{
+      const input=form.elements.namedItem(key);
+      const items=input.value.split(/[，,、；;\n]+/u).map(v=>v.trim()).filter(Boolean);
+      const present=new Set(items.map(normalizeTerm));
+      for(const value of values[i].split(", "))if(!present.has(normalizeTerm(value)))items.push(value);
+      input.value=items.join(", ");
+    });
+    previewMatches();
+  });
+  $("presets").append(b);
+}
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
+$("preferences").addEventListener("click",openSettings);
+$("task-btn").addEventListener("click",openTask);
+$("back-profile").addEventListener("click",openSettings);
+$("copy").addEventListener("click",async()=>{
+  const field=$("task-text");
+  try{await navigator.clipboard.writeText(field.value);status("copy-status","已复制，可粘贴到计划任务。");}
+  catch{field.focus();field.select();status("copy-status","已选中指令，请手动复制。");}
+});
+form.addEventListener("input",previewMatches);
+form.addEventListener("invalid",e=>{
+  const more=e.target.closest("details");if(more)more.open=true;
+},true);
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(formBusy||!profile)return;
+  const data=formValue();
+  if(!splitTerms(data.topics).length){status("form-status","请填写至少一个研究方向。",true);return;}
+  const first=!profile.values.topics;
+  formBusy=true;
+  $("save-profile").disabled=true;
+  status("form-status","正在保存…");
+  try{
+    const patch=mergeProfile(profile.values,data);
+    profile=await profileRequest(patch);
+    filter=compileFilter(profile.values);
+    settings.close();
+    updateBar();render();
+    if(first)openTask();
+    else msg.textContent="已保存研究设置。使用配套任务指令时，下次检索将读取新设置。";
+  }catch(error){status("form-status",error.message||"未能保存，请重试。",true);}
+  finally{formBusy=false;$("save-profile").disabled=false;}
+});
+$("all").addEventListener("click",()=>{mine=false;updateBar();render();});
+$("mine").addEventListener("click",()=>{if(!filter.active){openSettings();return;}mine=true;updateBar();render();});
+function welcome(){
+  const box=text("section","","welcome"),configured=Boolean(profile?.values.topics);
+  box.append(text("div","PAPER REPORT","kicker"),text("h2",configured?"研究方向已就绪":"你在追踪哪些研究？"));
+  box.append(text("p",configured?"复制日报任务指令，在 ChatGPT 中发起首次检索，或将指令放入计划任务。首期保存后就会出现在这里。":"写下研究方向、关键词和优先会刊。你可以随时修改选文条件，也可以只填写一个研究方向。"));
+  const btn=text("button",configured?"查看日报任务":"设置研究方向","primary");
+  btn.type="button";btn.addEventListener("click",configured?openTask:openSettings);
+  box.append(btn);list.append(box);
+}
+setArchive(initial.archive);
+
+function renderTimeline(){
+  const all=[...new Set([...dates,...model.issues.map(issue=>issue.date)])].sort().reverse();
+  const shown=all.slice(0,dateLimit);
+  if(activeDate && all.includes(activeDate) && !shown.includes(activeDate))shown.push(activeDate);
+  const focusedDay=timeline.contains(document.activeElement) ? document.activeElement.dataset.date : null;
+  timeline.replaceChildren();
+  let year="",yearList;
+  for(const value of shown){
+    const newYear=value.slice(0,4);
+    if(year!==newYear){
+      year=newYear;yearList=text("ul","","nav-dates");yearList.setAttribute("aria-label",year+"年");
+      timeline.append(text("div",year+" 年","nav-year"),yearList);
+    }
+    const date=new Date(value+"T00:00:00Z");
+    const item=text("li",""),button=text("button",monthDay.format(date),"nav-date");
+    button.type="button";button.dataset.date=value;
+    button.setAttribute("aria-label",dateFormatter.format(date)+" 日报");
+    button.setAttribute("aria-controls","list");
+    if(!query.value.trim() && activeDate===value)button.setAttribute("aria-current","date");
+    item.append(button);yearList.append(item);
+    if(focusedDay===value)button.focus({preventScroll:true});
+  }
+  recent.setAttribute("aria-pressed",String(!query.value.trim() && !activeDate));
+  more.hidden=shown.length>=all.length;
+}
+function paperArticle(paper){
+  const article=text("article","","record"),meta=text("div","","meta"),title=text("h4","");
+  meta.append(text("span",paper.venue,"venue"),text("span",paper.reading));
+  title.append(anchor(paper.url,paper.title));
+  article.append(meta,title);
+  if(paper.abstractEn){
+    const detail=text("details","","abstract"),body=text("p",paper.abstractEn);
+    detail.open=true;body.lang="en";
+    detail.append(text("summary","英文摘要"),body,anchor(paper.abstractUrl||paper.url,"摘要来源"));
+    article.append(detail);
+  }else{
+    article.append(anchor(paper.abstractUrl||paper.url,"查看原文摘要"));
+  }
+  article.append(text("p",paper.summary,"summary"));
+  if(paper.researchNote){
+    const note=text("p","","summary research-note");
+    note.append(text("strong","研究启示　"),paper.researchNote);
+    article.append(note);
+  }
+  return article;
+}
+function appendPapers(section,rows){
+  const byDate=new Map();
+  for(const paper of rows){
+    if(!byDate.has(paper.date))byDate.set(paper.date,[]);
+    byDate.get(paper.date).push(paper);
+  }
+  for(const value of [...byDate.keys()].sort().reverse()){
+    const group=text("div","","pub-group"),stamp=text("h3","","pub-date"),articles=text("div","");
+    const date=new Date(value+"T00:00:00Z");
+    const time=text("time",dateFormatter.format(date));time.dateTime=value;
+    stamp.setAttribute("aria-label","论文日期 "+dateFormatter.format(date));
+    stamp.append(text("small","论文日期"),time);
+    for(const paper of byDate.get(value))articles.append(paperArticle(paper));
+    group.append(stamp,articles);section.append(group);
+  }
+}
+function paperSection(label,groups){
+  const section=text("section","","issue"),heading=text("div","","issue-head");
+  const count=groups.reduce((total,rows)=>total+rows.length,0);
+  heading.append(text("h2",label),text("span",count+" 篇","count"));
+  section.append(heading);
+  for(const rows of groups)appendPapers(section,rows);
+  return section;
+}
+function rankedMatches(term){
+  const words=[...new Set(normalizeTerm(term).split(/\s+/u).filter(Boolean))];
+  const byTitleHits=new Map();
+  for(const {paper,title,contents} of searchIndex){
+    if(mine&&!matchPaper(paper,filter))continue;
+    if(!words.every(word=>contents.includes(word)))continue;
+    const hits=words.filter(word=>title.includes(word)).length;
+    if(!byTitleHits.has(hits))byTitleHits.set(hits,[]);
+    byTitleHits.get(hits).push(paper);
+  }
+  return [...byTitleHits.keys()].sort((a,b)=>b-a).map(hits=>byTitleHits.get(hits));
+}
+function render(){
+  list.replaceChildren();
+  const term=query.value.trim();
+  if(term){
+    if(indexFailed){
+      const retry=text("button","重新搜索");
+      retry.type="button";retry.addEventListener("click",loadSearchIndex);
+      msg.replaceChildren(searchIndex?"归档刷新失败，暂时显示上次的搜索结果。 ":"暂时无法读取完整归档。 ",retry);
+    }else{
+      msg.textContent=fetchingIndex?"正在读取全部论文…":"";
+    }
+    if(!searchIndex)return;
+    const groups=rankedMatches(term);
+    const section=paperSection(mine?"我的方向 · 搜索结果":"全部搜索结果",groups);
+    if(!groups.length)section.append(text("p",mine?"当前方向中没有匹配结果，可切换至全部论文。":"全部收录论文中没有匹配结果。","empty"));
+    list.append(section);
+    return;
+  }
+  const issues=[...model.issues].sort((a,b)=>b.date.localeCompare(a.date));
+  for(const issue of issues){
+    const label=dateFormatter.format(new Date(issue.date+"T00:00:00Z"));
+    const visible=mine?issue.papers.filter(p=>matchPaper(p,filter)):issue.papers;
+    const section=paperSection(label,[visible]);
+    if(mine)section.querySelector(".count").textContent=visible.length+" / "+issue.papers.length+" 篇";
+    if(!issue.papers.length)section.append(text("p",issue.note||"本期暂无已收录论文。","empty"));
+    else if(!visible.length)section.append(text("p","本期没有符合设置的论文，可切换至全部论文。","empty"));
+    list.append(section);
+  }
+  if(!issues.length&&!startup){
+    if(activeDate)list.append(text("p","该日期尚无归档，可选择其他日期。","empty"));
+    else if(!model.warning)welcome();
+  }
+  msg.textContent=model.warning||"";
+}
+async function loadSearchIndex(){
+  if(fetchingIndex || (searchIndex && !indexFailed && Date.now()-indexLoadedAt<searchCacheMs))return;
+  fetchingIndex=true;indexFailed=false;
+  render();
+  try{
+    const issues=[],seenCursors=new Set();
+    let cursor=null;
+    do{
+      let page;
+      if(embedded){
+        await init();
+        page=readResult(await send("tools/call",{name:"read_paper_archive_page",arguments:cursor?{cursor}:{}}));
+      }else{
+        const url="/api/archive"+(cursor?"?cursor="+encodeURIComponent(cursor):"");
+        const response=await fetch(url,{cache:"no-store"});
+        if(!response.ok)throw Error();
+        page=await response.json();
+      }
+      if(!Array.isArray(page.issues) || !(page.nextCursor===null || typeof page.nextCursor==="string" && page.nextCursor.length>0))throw Error();
+      issues.push(...page.issues);
+      cursor=page.nextCursor;
+      if(cursor && seenCursors.has(cursor))throw Error();
+      seenCursors.add(cursor);
+    }while(cursor);
+    const byUrl=new Map();
+    for(const issue of issues.sort((a,b)=>b.date.localeCompare(a.date))){
+      for(const paper of issue.papers){
+        if(byUrl.has(paper.url))continue;
+        const contents=normalizeTerm([paper.title,paper.venue,paper.date,paper.summary,paper.reading,paper.abstractEn,paper.researchNote,paper.url].join(" "));
+        byUrl.set(paper.url,{paper,title:normalizeTerm(paper.title),contents});
+      }
+    }
+    searchIndex=[...byUrl.values()];
+    indexLoadedAt=Date.now();
+  }catch{
+    indexFailed=true;
+  }finally{
+    fetchingIndex=false;
+    if(query.value.trim())render();
+  }
+}
+// A sandboxed parent can have an opaque origin. The referrer may identify a
+// different ancestor. Address the parent window itself during the handshake.
+function postToHost(message){
+  parent.postMessage(message, hostOrigin && hostOrigin!=="null" ? hostOrigin : "*");
+}
+function send(method,params,timeout=10000){
+  return new Promise((resolve,reject)=>{
+    const id=++requestIndex;
+    const timer=setTimeout(()=>{waiting.delete(id);reject(Error("连接超时"));},timeout);
+    waiting.set(id,{resolve,reject,timer});
+    postToHost({jsonrpc:"2.0",id,method,params});
+  });
+}
+function readResult(data){
+  if(!data || data.isError)throw Error("读取失败");
+  const body=data.structuredContent || JSON.parse(data.content.find(c=>c.type==="text").text);
+  if(!Array.isArray(body.issues))throw Error("日报格式无效");
+  return body;
+}
+window.addEventListener("message",e=>{
+  if(!embedded || e.source!==parent || (hostOrigin!==null && e.origin!==hostOrigin) || e.data?.jsonrpc!=="2.0")return;
+  const message=e.data;
+  if(message.method==="ui/notifications/tool-result" && !userSelectedDate){
+    try{
+      model=readResult(message.params);
+      if(model.issueDates)dates=model.issueDates;
+      setArchive(model.archive);
+      activeDate=model.selectedDate||(model.issues.length===1?model.issues[0].date:"");
+      day.value=activeDate;
+      renderTimeline();render();
+    }catch{}
+    return;
+  }
+  const pending=waiting.get(message.id);
+  if(!pending)return;
+  if(hostOrigin===null)hostOrigin=e.origin;
+  clearTimeout(pending.timer);
+  waiting.delete(message.id);
+  if(message.error)pending.reject(Error(message.error.message));else pending.resolve(message.result);
+});
+function init(){
+  if(!ready){
+    ready=send("ui/initialize",{appInfo:{name:"Paper Report",version:"2.0.0"},appCapabilities:{availableDisplayModes:["inline","fullscreen"]},protocolVersion:"2026-01-26"})
+      .then(()=>postToHost({jsonrpc:"2.0",method:"ui/notifications/initialized",params:{}}))
+      .catch(error=>{ready=null;throw error;});
+  }
+  return ready;
+}
+async function loadIssues(date, background=false){
+  if(!background){
+    userSelectedDate=true;
+    if(query.value){query.value="";render();renderTimeline();}
+  }
+  const previousDate=activeDate;
+  activeDate=date;
+  const seq=++sequence;
+  loading=true;
+  if(!background)msg.textContent="正在读取日报…";
+  try{
+    let result;
+    if(embedded){await init();const data=await send("tools/call",{name:"read_paper_digest",arguments:date?{date}:{}});
+      result=readResult(data);
+    }else{const response=await fetch("/api/issues"+(date?"?date="+encodeURIComponent(date):"?timeline=1"),{cache:"no-store"});if(!response.ok)throw Error();result=await response.json();}
+    if(seq!==sequence)return;
+    if(!Array.isArray(result.issues))throw Error("日报格式无效");
+    let datesChanged=false;
+    if(!date){
+      recentIssues=result.issues;
+      const nextDates=result.issueDates || result.issues.map(issue=>issue.date);
+      datesChanged=JSON.stringify(nextDates)!==JSON.stringify(dates);
+      dates=nextDates;
+    }
+    if(!background || model.warning || JSON.stringify(result.issues)!==JSON.stringify(model.issues)){
+      model=result;render();
+    }else if(!query.value.trim())msg.textContent="";
+    if(!background || datesChanged)renderTimeline();
+  }catch{
+    if(seq!==sequence)return;
+    if(query.value.trim()){if(!background)activeDate=previousDate;return;}
+    if(background){msg.textContent="暂时无法刷新，保留已载入的日报。";return;}
+    const cached=date?[...model.issues,...recentIssues].find(issue=>issue.date===date):null;
+    if(!date || cached){
+      model={issues:date?[cached]:recentIssues,warning:"暂时无法刷新，显示已载入的日报。"};renderTimeline();render();
+    }else{activeDate=previousDate;msg.textContent="所选日期加载失败，仍显示上次的列表。";}
+  }finally{
+    if(seq===sequence)loading=false;
+  }
+}
+document.addEventListener("click",async e=>{const link=e.target.closest?.("a");if(!embedded||!link||!link.href.startsWith("https://"))return;e.preventDefault();try{await init();const result=await send("ui/open-link",{url:link.href});if(result?.isError)throw Error();}catch{window.open(link.href,"_blank","noopener,noreferrer");}});
+document.querySelector("#filters").addEventListener("submit",e=>{e.preventDefault();loadIssues(day.value);});
+recent.addEventListener("click",()=>{day.value="";loadIssues("");});
+timeline.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-date]");
+  if(button){day.value=button.dataset.date;loadIssues(day.value);}
+});
+more.addEventListener("click",()=>{dateLimit+=14;renderTimeline();});
+query.addEventListener("input",()=>{
+  renderTimeline();render();
+  if(query.value.trim())loadSearchIndex();
+});
+async function start(){
+  if(initial.loginRequired) {
+    $("head-actions").hidden=true;
+    document.querySelector(".layout").hidden=true;
+    $("login").hidden=false;
+    return;
+  }
+  if(embedded){
+    msg.textContent="正在读取个人日报…";
+    try{
+      await init();
+      const [settingsResponse,feedResponse]=await Promise.allSettled([
+        profileRequest(),
+        send("tools/call",{name:"read_paper_digest",arguments:{}},20000).then(readResult)
+      ]);
+      if(settingsResponse.status==="fulfilled"){
+        profile=settingsResponse.value;filter=compileFilter(profile.values);
+      }
+      if(feedResponse.status==="fulfilled"){
+        const data=feedResponse.value;
+        if(!profile && data.profile){profile=data.profile;filter=compileFilter(profile.values);}
+        recentIssues=data.issues;
+        dates=data.issueDates||recentIssues.map(i=>i.date);
+        if(!userSelectedDate && !activeDate){
+          activeDate=recentIssues[0]?.date||"";
+          model={...data,issues:recentIssues.slice(0,1)};
+          day.value=activeDate;
+        }
+        setArchive(data.archive);
+      }else if(!model.issues.length)throw Error();
+      if(!profile)model.warning="暂未取得研究设置，请打开研究设置重试。";
+    }catch {
+      if(!model.issues.length)model.warning="连接未完成，请重新打开 Paper Report 或确认插件登录状态。";
+    }finally{startup=false;}
+  }else{
+    const refreshRecent=()=>{
+      if(document.hidden)return;
+      if(query.value.trim())loadSearchIndex();
+      else if(!activeDate && !loading)loadIssues("",true);
+    };
+    document.addEventListener("visibilitychange",refreshRecent);
+    window.addEventListener("pageshow",event=>{if(event.persisted)location.reload();});
+    window.setInterval(refreshRecent,5*60*1000);
+  }
+  updateBar();renderTimeline();render();
+}
+start();
+</script></body></html>
