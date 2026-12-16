@@ -1,0 +1,12 @@
+dist/
+node_modules/
+.openai/hosting.json
+.paper-report/
+.wrangler/
+.env
+.env.*
+.dev.vars*
+*.log
+*.zip
+*.tar.gz
+.DS_Store
